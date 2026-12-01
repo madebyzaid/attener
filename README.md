@@ -29,11 +29,11 @@ The database is stored at `%LOCALAPPDATA%\Attener\attendance.db`.
 
 ## Build
 
-Open `src/Attener/Attener.csproj` in Visual Studio or build it with the .NET 10 SDK.
+Open `Attener.csproj` in Visual Studio, or build and run it with the .NET 10 SDK (`dotnet run` from the repository root).
 
 ## Publish a Windows executable
 
-Use the `Windows-x64` publish profile in `src/Attener/Properties/PublishProfiles`. It creates `Attener.exe`, a self-contained single-file Windows x64 executable in `src/Attener/bin/Release/net10.0-windows/win-x64/publish/`.
+Use the `Windows-x64` publish profile in `Properties/PublishProfiles`. It creates `Attener.exe`, a self-contained single-file Windows x64 executable in `bin/Release/net10.0-windows/win-x64/publish/`.
 
 
 
