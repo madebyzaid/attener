@@ -6,3 +6,5 @@
 *.exe
 *.patch
 *_wpftmp.csproj
+*.patch
+
