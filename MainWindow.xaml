@@ -133,11 +133,24 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <Button Content="&#xE700;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
-                            Width="32" Height="28" Padding="0" Margin="-14,0,0,6" HorizontalAlignment="Left"
-                            Background="Transparent" BorderThickness="0" Cursor="Hand"
-                            Foreground="{StaticResource SecondaryTextBrush}"
-                            ToolTip="Show or hide the side panel" Click="ToggleSidebar_Click" />
+                    <Button Width="32" Height="28" Margin="-8,0,0,6" HorizontalAlignment="Left" Cursor="Hand"
+                            ToolTip="Show or hide the side panel" Click="ToggleSidebar_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Back" Background="Transparent" CornerRadius="6">
+                                    <!-- A window with its left panel marked off. -->
+                                    <Path Width="18" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Stroke="{StaticResource SecondaryTextBrush}" StrokeThickness="1.5"
+                                          Data="M3,1 H15 A2,2 0 0 1 17,3 V13 A2,2 0 0 1 15,15 H3 A2,2 0 0 1 1,13 V3 A2,2 0 0 1 3,1 Z M7,1 V15" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Back" Property="Background" Value="{StaticResource HoverBrush}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
                     <Grid Grid.Row="1">
                     <views:AttendanceView x:Name="AttendancePage" />
                     <views:StatisticsView x:Name="StatisticsPage" Visibility="Collapsed" />
