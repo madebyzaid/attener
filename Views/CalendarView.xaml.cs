@@ -170,9 +170,13 @@ public partial class CalendarView : UserControl
     // Each day cell reads that map (through the calendar's Tag) and colours itself.
     private void LoadDayColors()
     {
+        var upcomingFrom = DateOnly.FromDateTime(DateTime.Today);
+        var semesterStart = _settings.GetSemesterStartDate();
+        if (semesterStart is not null && semesterStart.Value > upcomingFrom)
+            upcomingFrom = semesterStart.Value;
         MonthCalendar.Tag = _selectedSubjectId is null
             ? null
-            : _calendarStatuses.GetStatusesForSubject(_selectedSubjectId.Value, _selectedType);
+            : _calendarStatuses.GetStatusesForSubject(_selectedSubjectId.Value, _selectedType, upcomingFrom);
         LegendPanel.Visibility = _selectedSubjectId is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
