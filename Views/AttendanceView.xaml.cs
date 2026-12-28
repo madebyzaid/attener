@@ -81,7 +81,9 @@ public partial class AttendanceView : UserControl
 
     private static string DescribeTime(AttendanceEntry entry) =>
         entry.IsManual
-            ? $"Manual · {FormatHours(entry.ScheduledDurationMinutes)}"
+            ? entry.ScheduledStart is null
+                ? $"Manual · {FormatHours(entry.ScheduledDurationMinutes)}"
+                : $"Manual · {entry.ScheduledStart}–{entry.ScheduledEnd}"
             : entry.ScheduledStart is null || entry.ScheduledEnd is null
                 ? "No scheduled time"
                 : $"{entry.ScheduledStart}–{entry.ScheduledEnd}";
@@ -254,7 +256,15 @@ public partial class AttendanceView : UserControl
             SelectedIndex = lockDate ? 3 : 0,
             Margin = new Thickness(0, 6, 0, 14)
         };
-        var durationBox = new TextBox { Height = (double)FindResource("FieldHeight"), Text = "1", VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 6, 0, 18) };
+        ClockTimePicker MakeTimeBox(int hour) => new()
+        {
+            ShowMinutes = true,
+            Time = new TimeOnly(hour, 0),
+            Height = (double)FindResource("FieldHeight"),
+            Margin = new Thickness(0, 6, 0, 0)
+        };
+        var startBox = MakeTimeBox(8);
+        var endBox = MakeTimeBox(9);
 
         var save = new Button
         {
@@ -294,11 +304,23 @@ public partial class AttendanceView : UserControl
         }
         panel.Children.Add(MakeLabel("Status"));
         panel.Children.Add(statusBox);
-        panel.Children.Add(MakeLabel("Duration (hours, for example 1 or 1.5)"));
-        panel.Children.Add(durationBox);
+        var times = new Grid { Margin = new Thickness(0, 0, 0, 18) };
+        times.ColumnDefinitions.Add(new ColumnDefinition());
+        times.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
+        times.ColumnDefinitions.Add(new ColumnDefinition());
+        var startField = new StackPanel();
+        startField.Children.Add(MakeLabel("Start time"));
+        startField.Children.Add(startBox);
+        var endField = new StackPanel();
+        endField.Children.Add(MakeLabel("End time"));
+        endField.Children.Add(endBox);
+        Grid.SetColumn(endField, 2);
+        times.Children.Add(startField);
+        times.Children.Add(endField);
+        panel.Children.Add(times);
         panel.Children.Add(buttons);
 
-        var minutes = 0;
+        TimeOnly start = default, end = default;
         cancel.Click += (_, _) => InAppDialogService.CloseCustom(this, false);
         save.Click += (_, _) =>
         {
@@ -317,19 +339,18 @@ public partial class AttendanceView : UserControl
                 return;
             }
 
-            if (!decimal.TryParse(durationBox.Text.Trim().Replace(',', '.'), NumberStyles.AllowDecimalPoint,
-                    CultureInfo.InvariantCulture, out var hours) || hours <= 0 || hours > 24)
+            if (!startBox.TryGetTime(out start) || !endBox.TryGetTime(out end) || end <= start)
             {
-                InAppDialogService.Show(this, "Enter a duration between 0 and 24 hours, such as 1 or 0.75.",
-                    "Check the duration", MessageBoxButton.OK, MessageBoxImage.Information);
+                InAppDialogService.Show(this, "Enter times such as 09:00 and 10:30, with the end after the start.",
+                    "Check the times", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
-            minutes = (int)Math.Round(hours * 60m, MidpointRounding.AwayFromZero);
-            if (minutes < 1)
+            if (_attendance.HasClassAt(chosenId, chosenType,
+                    DateOnly.FromDateTime(dateBox.SelectedDate.Value), start))
             {
-                InAppDialogService.Show(this, "That duration is too short. Try at least 0.02 hours (about a minute).",
-                    "Check the duration", MessageBoxButton.OK, MessageBoxImage.Information);
+                InAppDialogService.Show(this, "This subject already has a class starting then. Mark that one, or pick another start time.",
+                    "Already there", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -342,7 +363,7 @@ public partial class AttendanceView : UserControl
         var status = (StatusChoice)statusBox.SelectedItem;
         var date = dateBox.SelectedDate!.Value;
         _attendance.AddManualEntry(chosenId, chosenType,
-            DateOnly.FromDateTime(date), status.Status, minutes);
+            DateOnly.FromDateTime(date), status.Status, start, end);
         LoadAttendance();
     }
 

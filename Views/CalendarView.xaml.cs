@@ -225,7 +225,9 @@ public partial class CalendarView : UserControl
             .Where(entry => _selectedType is null || entry.Type == _selectedType)
             .Select(entry => new CalendarSessionRow(entry,
                 entry.IsManual
-                    ? $"Manual · {(entry.ScheduledDurationMinutes / 60m).ToString("0.##", CultureInfo.InvariantCulture)} h"
+                    ? entry.ScheduledStart is null
+                        ? $"Manual · {(entry.ScheduledDurationMinutes / 60m).ToString("0.##", CultureInfo.InvariantCulture)} h"
+                        : $"Manual · {entry.ScheduledStart}–{entry.ScheduledEnd}"
                     : entry.ScheduledStart is null || entry.ScheduledEnd is null
                         ? "Time unavailable"
                         : $"{entry.ScheduledStart}–{entry.ScheduledEnd}",

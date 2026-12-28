@@ -231,13 +231,14 @@ public sealed class AttendanceRepository
     }
 
     // Adds attendance the person typed in by hand: any date (past, today or future) for an existing
-    // subject, with the number of minutes they chose. It has no start or end time and is not linked to
-    // the timetable. The same subject can have several of these on one day.
+    // subject, with the start and end time they chose. It is not linked to the timetable. The same
+    // subject can have several of these on one day, each with a different start time.
     public void AddManualEntry(long subjectId, SubjectType type, DateOnly date,
-        AttendanceStatus status, int durationMinutes)
+        AttendanceStatus status, TimeOnly start, TimeOnly end)
     {
+        var durationMinutes = (int)(end.ToTimeSpan() - start.ToTimeSpan()).TotalMinutes;
         if (durationMinutes <= 0)
-            throw new ArgumentException("The duration must be more than zero.");
+            throw new ArgumentException("The end time must be later than the start time.");
         if (status == AttendanceStatus.NoClass)
             throw new ArgumentException("Choose Present, Absent, Cancelled or Not Marked.");
 
@@ -250,15 +251,46 @@ public sealed class AttendanceRepository
                 SubjectId, ClassType, AttendanceDate, Status, ScheduledStart, ScheduledEnd,
                 ScheduledDurationMinutes, ActualDurationMinutes, IsManual
             )
-            VALUES ($subjectId, $classType, $date, $status, NULL, NULL, $minutes, NULL, 1);
+            VALUES ($subjectId, $classType, $date, $status, $start, $end, $minutes, NULL, 1);
             """;
         command.Parameters.AddWithValue("$subjectId", subjectId);
         command.Parameters.AddWithValue("$classType", type.ToString());
         command.Parameters.AddWithValue("$date", FormatDate(date));
         command.Parameters.AddWithValue("$status", FormatStatus(status));
         command.Parameters.AddWithValue("$minutes", durationMinutes);
+        command.Parameters.AddWithValue("$start", FormatTime(start));
+        command.Parameters.AddWithValue("$end", FormatTime(end));
         command.ExecuteNonQuery();
     }
+
+    // True when this subject and class type already has an entry, or a timetable class, starting at
+    // that time on that date. The database allows only one record for it.
+    public bool HasClassAt(long subjectId, SubjectType type, DateOnly date, TimeOnly start)
+    {
+        using var connection = new SqliteConnection(_connectionString);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT EXISTS (
+                SELECT 1 FROM AttendanceRecords
+                WHERE SubjectId = $subjectId AND ClassType = $classType
+                  AND AttendanceDate = $date AND ScheduledStart = $start
+            ) OR EXISTS (
+                SELECT 1 FROM WeeklySessions
+                WHERE SubjectId = $subjectId AND ClassType = $classType
+                  AND DayOfWeek = $dayOfWeek AND StartTime = $start
+                  AND EffectiveFrom <= $date AND (EffectiveTo IS NULL OR EffectiveTo > $date)
+            );
+            """;
+        command.Parameters.AddWithValue("$subjectId", subjectId);
+        command.Parameters.AddWithValue("$classType", type.ToString());
+        command.Parameters.AddWithValue("$date", FormatDate(date));
+        command.Parameters.AddWithValue("$dayOfWeek", (int)date.DayOfWeek);
+        command.Parameters.AddWithValue("$start", FormatTime(start));
+        return Convert.ToInt64(command.ExecuteScalar()) == 1;
+    }
+
+    private static string FormatTime(TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
 
     // Deletes one hand-entered record. Timetable records cannot be deleted this way.
     public bool DeleteManualEntry(long id)
