@@ -153,11 +153,15 @@
 
         <Grid Grid.Row="1" Margin="0,18,0,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" MinWidth="320" />
-                <ColumnDefinition Width="3*" MinWidth="450" />
+                <ColumnDefinition x:Name="CalendarColumn" Width="2*" MinWidth="320" />
+                <ColumnDefinition x:Name="DetailsColumn" Width="3*" MinWidth="450" />
             </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-            <Border Background="{StaticResource SurfaceBackgroundBrush}" BorderBrush="{StaticResource BorderBrush}"
+            <Border x:Name="CalendarCard" Grid.RowSpan="2" Background="{StaticResource SurfaceBackgroundBrush}" BorderBrush="{StaticResource BorderBrush}"
                     BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="12"
                     VerticalAlignment="Top">
                 <Grid>
@@ -176,7 +180,7 @@
                     </Viewbox>
 
                     <!-- Colour key. Only shown while one subject is selected. -->
-                    <StackPanel x:Name="LegendPanel" Grid.Row="1" Orientation="Horizontal"
+                    <WrapPanel x:Name="LegendPanel" Grid.Row="1" Orientation="Horizontal"
                                 HorizontalAlignment="Center" Margin="0,12,0,0" Visibility="Collapsed">
                         <Border Width="12" Height="12" CornerRadius="3" VerticalAlignment="Center"
                                 Background="{StaticResource PresentBrush}" />
@@ -194,11 +198,11 @@
                                 Background="{StaticResource NotMarkedDayBrush}" />
                         <TextBlock Text="Not marked" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"
                                    Foreground="{StaticResource SecondaryTextBrush}" />
-                    </StackPanel>
+                    </WrapPanel>
                 </Grid>
             </Border>
 
-            <Grid Grid.Column="1" Margin="18,0,0,0">
+            <Grid x:Name="DetailsPane" Grid.Column="1" Grid.RowSpan="2" Margin="18,0,0,0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />

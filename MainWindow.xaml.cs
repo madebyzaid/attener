@@ -17,6 +17,46 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         SourceInitialized += MainWindow_SourceInitialized;
+        SizeChanged += MainWindow_SizeChanged;
+    }
+
+    // Below this window width the side panel hides by itself (half of a 1280 wide screen is 640).
+    private const double NarrowWindowWidth = 900;
+
+    private bool _narrow;
+    private bool _sidebarHidden;      // the user's choice in a wide window
+    private bool _shownWhileNarrow;   // the user opened it in a narrow window
+    private double _sidebarWidth = 204;
+
+    private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var narrow = e.NewSize.Width < NarrowWindowWidth;
+        if (narrow == _narrow)
+            return;
+
+        _narrow = narrow;
+        _shownWhileNarrow = false;
+        ApplySidebar();
+    }
+
+    private void ToggleSidebar_Click(object sender, RoutedEventArgs e)
+    {
+        if (_narrow) _shownWhileNarrow = !_shownWhileNarrow;
+        else _sidebarHidden = !_sidebarHidden;
+        ApplySidebar();
+    }
+
+    private void ApplySidebar()
+    {
+        var show = _narrow ? _shownWhileNarrow : !_sidebarHidden;
+
+        // Remember the dragged width before the panel is collapsed.
+        if (Sidebar.Visibility == Visibility.Visible && SidebarColumn.ActualWidth > 0)
+            _sidebarWidth = SidebarColumn.ActualWidth;
+
+        SidebarColumn.MinWidth = show ? 170 : 0;
+        SidebarColumn.Width = new GridLength(show ? _sidebarWidth : 0);
+        Sidebar.Visibility = SidebarSplitter.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
     }
 
     [DllImport("dwmapi.dll")]

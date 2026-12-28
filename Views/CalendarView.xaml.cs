@@ -34,6 +34,23 @@ public partial class CalendarView : UserControl
         MonthCalendar.SelectedDate = DateTime.Today;
         UpdateSemesterBlackoutDates();
         LoadSelectedDate();
+        SizeChanged += (_, e) => ArrangeForWidth(e.NewSize.Width);
+    }
+
+    // Side by side needs 320 + 450 + 18; on anything narrower the classes go under the calendar.
+    private void ArrangeForWidth(double width)
+    {
+        var stacked = width < 788;
+        CalendarColumn.MinWidth = stacked ? 0 : 320;
+        CalendarColumn.Width = new GridLength(stacked ? 1 : 2, GridUnitType.Star);
+        DetailsColumn.MinWidth = stacked ? 0 : 450;
+        DetailsColumn.Width = new GridLength(stacked ? 0 : 3, GridUnitType.Star);
+        CalendarCard.MaxWidth = stacked ? 380 : double.PositiveInfinity;
+        Grid.SetRowSpan(CalendarCard, stacked ? 1 : 2);
+        Grid.SetColumn(DetailsPane, stacked ? 0 : 1);
+        Grid.SetRow(DetailsPane, stacked ? 1 : 0);
+        Grid.SetRowSpan(DetailsPane, stacked ? 1 : 2);
+        DetailsPane.Margin = stacked ? new Thickness(0, 14, 0, 0) : new Thickness(18, 0, 0, 0);
     }
 
     public void RefreshData()
