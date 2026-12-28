@@ -65,8 +65,13 @@
                                     Background="{StaticResource PrimaryTextBrush}" />
                         </Grid>
                     </Grid>
-                    <TextBlock Grid.Column="2" Text="{Binding PercentageText}" FontSize="15"
-                               FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PercentageText}" FontSize="15" FontWeight="SemiBold"
+                                   HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding MarksText}" FontSize="{StaticResource FontSizeSmall}"
+                                   Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Right"
+                                   Margin="0,3,0,0" Style="{StaticResource HideIfEmptyTextStyle}" />
+                    </StackPanel>
                 </Grid>
             </Border>
         </DataTemplate>

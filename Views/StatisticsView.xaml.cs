@@ -98,7 +98,21 @@ public partial class StatisticsView : UserControl
             BuildTargetNote(attendedMinutes, countedMinutes, target), PickTargetBrush(attendedMinutes, countedMinutes, target),
             new GridLength(target, GridUnitType.Star), new GridLength(100 - target, GridUnitType.Star),
             $"{FormatHours(attendedMinutes)} attended of {FormatHours(countedMinutes)} counted",
-            $"{percentage:0.0}%", (double)percentage, isClickable);
+            $"{percentage:0.0}%", (double)percentage,
+            // Marks are per subject (all class types together), so class type rows show none.
+            typeName is null ? $"Marks {AttendanceMarks(attendedMinutes, countedMinutes)}/5" : "",
+            isClickable);
+    }
+
+    // DTU attendance marks: 75-80% = 1, 80-85 = 2, 85-90 = 3, 90-95 = 4, 95 and above = 5.
+    // Each band includes its lower limit. Whole-minute maths, so 74.99% never rounds up.
+    private static int AttendanceMarks(int attendedMinutes, int countedMinutes)
+    {
+        if (countedMinutes == 0)
+            return 0;
+
+        var percent = attendedMinutes * 100L / countedMinutes;
+        return percent < 75 ? 0 : (int)Math.Min(5, (percent - 70) / 5);
     }
 
     private static string FormatHours(int minutes) =>
@@ -146,6 +160,7 @@ public partial class StatisticsView : UserControl
         string HoursSummary,
         string PercentageText,
         double PercentageValue,
+        string MarksText,
         bool IsClickable)
     {
         public Visibility TypeVisibility => TypeName is null ? Visibility.Collapsed : Visibility.Visible;
