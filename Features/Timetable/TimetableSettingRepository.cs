@@ -10,7 +10,7 @@ public sealed class TimetableSettingsRepository
     private const string StartHourKeyPrefix = "TimetableStartHour:";
     private const string EndHourKeyPrefix = "TimetableEndHour:";
     public const int DefaultStartHour = 8;
-    public const int DefaultEndHour = 20;
+    public const int DefaultEndHour = 17;
     public const int LatestEndHour = 23;
 
     private readonly string _connectionString;
