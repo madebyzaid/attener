@@ -9,7 +9,6 @@ public sealed class TimetableSettingsRepository
     private const string LegacyEndHourKey = "TimetableEndHour";
     private const string StartHourKeyPrefix = "TimetableStartHour:";
     private const string EndHourKeyPrefix = "TimetableEndHour:";
-    private const string ShowWeekendsKey = "TimetableShowWeekends";
     public const int DefaultStartHour = 8;
     public const int DefaultEndHour = 20;
     public const int LatestEndHour = 23;
@@ -54,26 +53,6 @@ public sealed class TimetableSettingsRepository
         using var transaction = connection.BeginTransaction();
         WriteHour(connection, transaction, $"{StartHourKeyPrefix}{dateKey}", startHour);
         WriteHour(connection, transaction, $"{EndHourKeyPrefix}{dateKey}", endHour);
-        transaction.Commit();
-    }
-
-    // One setting for every timetable. Weekends are shown until the user turns them off.
-    public bool GetShowWeekends()
-    {
-        using var connection = new SqliteConnection(_connectionString);
-        connection.Open();
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT Value FROM AppSettings WHERE Key = $key;";
-        command.Parameters.AddWithValue("$key", ShowWeekendsKey);
-        return command.ExecuteScalar() as string != "0";
-    }
-
-    public void SaveShowWeekends(bool show)
-    {
-        using var connection = new SqliteConnection(_connectionString);
-        connection.Open();
-        using var transaction = connection.BeginTransaction();
-        WriteHour(connection, transaction, ShowWeekendsKey, show ? 1 : 0);
         transaction.Commit();
     }
 

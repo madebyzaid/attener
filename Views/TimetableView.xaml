@@ -23,7 +23,6 @@
       <local:ClockTimePicker x:Name="StartHourPicker" Width="120" Height="{StaticResource FieldHeight}" TimeCommitted="HourPicker_TimeCommitted"/>
       <TextBlock Text="to" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="10,0"/>
       <local:ClockTimePicker x:Name="EndHourPicker" Width="120" Height="{StaticResource FieldHeight}" TimeCommitted="HourPicker_TimeCommitted"/>
-      <Button x:Name="WeekendButton" Height="{StaticResource FieldHeight}" Padding="12,0" Margin="16,0,0,0" Click="WeekendButton_Click"/>
     </StackPanel>
 
     <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><Grid x:Name="TimetableGrid" MinWidth="1080"/></ScrollViewer>

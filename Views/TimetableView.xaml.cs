@@ -160,10 +160,9 @@ public partial class TimetableView : UserControl
         TimetableGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
         for (var hour = _gridStart; hour < _gridEnd; hour++) TimetableGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 78 });
         TimetableGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(42) });
-        // A weekend that has classes is always shown, so no class is ever hidden.
-        var showWeekends = _hourSettings.GetShowWeekends() || HasWeekendClasses();
-        var dayCount = showWeekends ? 7 : 5;
-        WeekendButton.Content = showWeekends ? "Remove weekends" : "Add weekends";
+        // The timetable is Monday to Friday. Weekend rows appear only if an old weekend class still exists,
+        // so that no class is ever hidden and it can be removed. (Day 5 is Saturday, day 6 is Sunday.)
+        var dayCount = _assignments.Keys.Any(key => key.Day >= 5) ? 7 : 5;
         for (var day = 0; day < dayCount; day++) TimetableGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(84) });
         AddCell("Day", 0, 0, true);
         for (var hour = _gridStart; hour < _gridEnd; hour++) AddCell($"{hour:00}:00", hour - _gridStart + 1, 0, true);
@@ -189,23 +188,6 @@ public partial class TimetableView : UserControl
                 hour += span;
             }
         }
-    }
-
-    // Day 5 is Saturday and day 6 is Sunday.
-    private bool HasWeekendClasses() => _assignments.Keys.Any(key => key.Day >= 5);
-
-    private void WeekendButton_Click(object sender, RoutedEventArgs e)
-    {
-        var shown = _hourSettings.GetShowWeekends() || HasWeekendClasses();
-        if (shown && HasWeekendClasses())
-        {
-            InAppDialogService.Show(this, "Remove the Saturday and Sunday classes first.", "Weekends are not empty",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-
-        _hourSettings.SaveShowWeekends(!shown);
-        BuildGrid();
     }
 
     private void AddHourButton(int day, int firstHour, int span, ClassAssignment assignment)
